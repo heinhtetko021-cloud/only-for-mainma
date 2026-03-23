@@ -132,11 +132,26 @@
         .box-wrapper:hover { transform: scale(1.05); }
 
         .hidden-content { display: none; margin-top: 20px; }
+        /* ရှိပြီးသား .card ကို ဒါလေးနဲ့ အစားထိုးပါ */
         .card { 
-            background: white; border-radius: 15px; padding: 20px; margin-bottom: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 5px solid #ff4d6d;
-            animation: slideUp 0.5s ease forwards; opacity: 0;
-        }
+        background: white; 
+        border-radius: 15px; 
+        padding: 20px; 
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        border-left: 5px solid #ff4d6d;
+    
+    /* Animation အတွက် အစမှာ ဖျောက်ထားမယ် */
+    opacity: 0; 
+    transform: translateY(20px); 
+    transition: all 0.5s ease-out; 
+}
+
+/* Card ပေါ်လာတဲ့အခါ သုံးမယ့် class */
+.card.show { 
+    opacity: 1; 
+    transform: translateY(0); 
+}
         .gift-img {
             width: 100%;
             max-height: 250px;
@@ -388,16 +403,38 @@
         }
         
         function openBox(num) {
-            const content = document.getElementById(`content${num}`);
-            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            if (content.style.display === "block") {
-                content.style.display = "none";
-            } else {
-                content.style.display = "block";
-                const audio = document.getElementById('bgMusic');
-                if(audio) audio.play();
-            }
-        }
+    const content = document.getElementById(`content${num}`);
+    
+    // စက္ကူပန်းကြဲမယ်
+    confetti({ 
+        particleCount: 100, 
+        spread: 70, 
+        origin: { y: 0.6 },
+        colors: ['#ff4d6d', '#ffccd5', '#ffffff']
+    });
+
+    // ပွင့်/ပိတ် လုပ်မယ်
+    if (content.style.display === "block") {
+        content.style.display = "none";
+        // ပိတ်လိုက်ရင် show class ကိုပါ ဖြုတ်မယ် (animation အတွက်)
+        const cards = content.querySelectorAll('.card');
+        cards.forEach(card => card.classList.remove('show'));
+    } else {
+        content.style.display = "block";
+        
+        // Card လေးတွေကို တစ်ခုချင်းစီ အစီအစဉ်လိုက် ပေါ်လာစေဖို့ (Staggered Animation)
+        const cards = content.querySelectorAll('.card');
+        cards.forEach((card, index) => {
+            setTimeout(() => {
+                card.classList.add('show');
+            }, index * 300); // ၀.၃ စက္ကန့်စီ ခြားပြီး ပေါ်လာမယ်
+        });
+
+        // သီချင်းဖွင့်မယ်
+        const audio = document.getElementById('bgMusic');
+        if(audio) audio.play();
+    }
+}
 
         function moveNoButton() {
             const noBtn = document.getElementById('noBtn');
